@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.0
-    container_name: mysql_crud
+    container_name: synas_crud
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root

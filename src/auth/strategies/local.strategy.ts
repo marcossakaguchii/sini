@@ -6,9 +6,10 @@ import { AuthService } from '../auth.service';
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
   constructor(private authService: AuthService) {
-    super({
-      usernameField: 'email', // diz ao passport-local para usar "email" em vez de "username"
-    });
+super({
+  usernameField: 'email',
+  passwordField: 'senha', // ← ADICIONAR isso
+});
   }
 
   // Chamado automaticamente pelo guard antes da rota de login

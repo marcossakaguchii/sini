@@ -252,9 +252,10 @@ import { AuthService } from '../auth.service';
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
   constructor(private authService: AuthService) {
-    super({
-      usernameField: 'email', // diz ao passport-local para usar "email" em vez de "username"
-    });
+  super({
+  usernameField: 'email',
+  passwordField: 'senha', // ← ADICIONAR isso
+});
   }
 
   // Chamado automaticamente pelo guard antes da rota de login
@@ -407,16 +408,22 @@ export class AuthService {
   }
 
   // Valida credenciais — usado pela LocalStrategy
-  async validarUsuario(email: string, senha: string): Promise<Usuario | null> {
-    const usuario = await this.usuarioRepository.findOneBy({ email });
-    if (!usuario) return null;
+  // Valida credenciais — usado pela LocalStrategy
+async validarUsuario(email: string, senha: string): Promise<Usuario | null> {
+  console.log('validando:', email, senha); // ← adicione temporariamente para debugar
 
-    // bcrypt.compare() compara a senha em texto com o hash armazenado
-    const senhaCorreta = await bcrypt.compare(senha, usuario.senhaHash);
-    if (!senhaCorreta) return null;
+  const usuario = await this.usuarioRepository.findOneBy({ email });
+  console.log('usuário encontrado:', usuario); // ← veja se encontra
 
-    return usuario;
-  }
+  if (!usuario) return null;
+
+  const senhaCorreta = await bcrypt.compare(senha, usuario.senhaHash);
+  console.log('senha correta:', senhaCorreta); // ← veja se o bcrypt bate
+
+  if (!senhaCorreta) return null;
+
+  return usuario;
+}
 
   // Gera o JWT após login bem-sucedido
   async login(usuario: Usuario): Promise<{ access_token: string }> {
